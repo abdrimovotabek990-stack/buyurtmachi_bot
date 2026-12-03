@@ -1,4 +1,4 @@
-const { default: mongoose } = require("mongoose");
+const {mongoose, model } = require("mongoose");
 const Schema = mongoose.Schema;
 
 const categorySchema = new Schema({

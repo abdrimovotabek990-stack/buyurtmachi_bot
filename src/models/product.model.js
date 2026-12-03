@@ -1,9 +1,18 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
+
+const imageSchema = new Schema({
+    url: { type: String, required: true },
+    filename: { type: String, required: true },
+    mimetype: { type: String, required: true },
+    size: { type: Number, required: true }
+}, { _id: false });
+
+
 const productSchema = new Schema({
     name: {type: String, required: true, unique: true},
-    image: {type: String, required: true},
+    image: {type: imageSchema, required: true},
     description: {type: String, maxlength: 300},
     price: {type: Number, required: true, min: 0},
     category: {type: Schema.Types.ObjectId, ref: 'Category', required: true},
