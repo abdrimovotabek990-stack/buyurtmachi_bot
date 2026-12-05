@@ -1,7 +1,14 @@
-export const createCategorySchema = Joi.object({
-    name: Joi.string().min(2).max(50).description(300).required(),
+const Joi = require("joi");
+
+const createCategorySchema = Joi.object({
+    name: Joi.string().min(2).max(50).required(),
 })
 
-export const updateCategorySchema = Joi.object({
-    name: Joi.string().min(2).max(50).description(300).required(),
+const updateCategorySchema = Joi.object({
+    name: Joi.string().min(2).max(50).required(),
 })
+
+module.exports = {
+    createCategorySchema,
+    updateCategorySchema
+}

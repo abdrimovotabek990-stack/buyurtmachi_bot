@@ -1,3 +1,7 @@
+const jwt = require('jsonwebtoken');
+const ApiError = require('../utils/ApiError');
+const User = require('../models/user.model');
+
 export const authenticate = async (req, res, next) => {
   try {
     const token = req.cookies?.accessToken;
@@ -22,4 +26,13 @@ export const authenticate = async (req, res, next) => {
   } catch (error) {
     return next(new ApiError(401, 'Token muddati tugagan yoki yaroqsiz'));
   }
+};
+
+export const authorize = (...roles) => {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return next(new ApiError(403, "Bu amalni bajarish uchun sizda ruxsat yo'q"));
+    }
+    return next();
+  };
 };

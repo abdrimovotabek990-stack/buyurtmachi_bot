@@ -4,7 +4,8 @@ const ApiError = require("../../utils/ApiError");
 const slugify = require("slugify");
 const News = require("../news/news.model");
 
-export const createCategory = asyncHandler(async (req, res) => {
+
+const createCategory = async (req, res) => {
         const { name } = req.body;
 
         const existingCategory = await Category.findOne({ name: name.trim() });    
@@ -23,16 +24,16 @@ export const createCategory = asyncHandler(async (req, res) => {
         }
 
         
-        const category = await Category.create({ name: name.trim(), slug});
+        const category = await Category.create({ name: name.trim(), slug });
 
         res.status(201).json({
             success: true,
             message: 'Kategoriya yaratildi',
             data: category
         });  
-})
+}
 
-export const updateCategory = asyncHandler(async (req, res) => {
+const updateCategory = async (req, res) => {
         const { id } = req.params;
         const { name } = req.body;
 
@@ -68,9 +69,9 @@ export const updateCategory = asyncHandler(async (req, res) => {
             message: 'Kategoriya yangilandi',
             data: category
         }); 
-})
+}
 
-export const deleteCategory = asyncHandler(async (req, res) => {
+const deleteCategory = async (req, res) => {
 
         const { id } = req.params;
 
@@ -91,10 +92,10 @@ export const deleteCategory = asyncHandler(async (req, res) => {
             message: 'Kategoriya o\'chirildi',
             data: category
         });
-})
+}
 
 
-export const getAllCategories = asyncHandler(async(req, res) => {
+const getAllCategories = async(req, res) => {
     const categories = await Category.find().sort({ created: -1})
 
     res.status(200).json({
@@ -102,9 +103,9 @@ export const getAllCategories = asyncHandler(async(req, res) => {
         message: " Kategoriyalar ro'yhati",
         data: categories
     })
-})
+}
 
-export const getOneCategory = asyncHandler(async(req, res) => {
+const getOneCategory = async(req, res) => {
     const {id} = req.params
 
     const category = await Category.findById(id)
@@ -118,4 +119,12 @@ export const getOneCategory = asyncHandler(async(req, res) => {
         message: "Kategoriya topildi",
         data: category
     })
-})
+}
+
+module.exports = {
+    createCategory,
+    updateCategory,
+    deleteCategory,
+    getAllCategories,
+    getOneCategory
+}

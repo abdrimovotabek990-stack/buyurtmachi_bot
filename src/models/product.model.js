@@ -22,5 +22,12 @@ const productSchema = new Schema({
     timestamps: true,
 });
 
+
+// Ommaviy ro'yxat 
+productSchema.index({ status: 1, createdAt: -1 });
+
+// Matn bo'yicha qidiruv 
+productSchema.index({ title: "text", description: "text" });
+
 module.exports = mongoose.model("Product", productSchema);
 

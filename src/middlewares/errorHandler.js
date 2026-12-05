@@ -1,6 +1,5 @@
 const multer = require('multer');
 
-
 const errorHandler = (err, req, res, next) => {
     // console.log("2. errorHandler xatoni qabul qildi!");
     
