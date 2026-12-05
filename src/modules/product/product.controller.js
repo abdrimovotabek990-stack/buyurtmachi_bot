@@ -1,13 +1,12 @@
-import { sanitizeDescription, sanitizeTitle } from "../../utils/sanitize.utils";
+const { sanitizeDescription, sanitizeTitle } = require("../../utils/sanitize.utils.js");
 
-const Product = require("./product.model");
-const Category = require("../category/category.model");
-const ApiError = require("../../utils/ApiError");
-const { formatUploadedFiles, deleteFiles } = require("../../utils/fileUtils");
-const slugify = require("slugify");
+const Product = require("../../models/product.model.js");
+const Category = require("../../models/categories.model.js");
+const ApiError = require("../../utils/ApiError.utils.js");
+const { formatUploadedFiles, deleteFiles } = require("./product.service.js");
 
     
-export const createProduct = async (req, res, next) => {
+const createProduct = async (req, res, next) => {
     const uploadImages = req.files || [];
     try {
         const { title, description, price, categoryId, quantity = 0, isActive = true } = req.body;
@@ -53,13 +52,13 @@ export const createProduct = async (req, res, next) => {
 };
 
 
-export const updateProduct = async (req, res) => {
+const updateProduct = async (req, res) => {
     const uploadImages = req.files || [];
     try {
         const { id } = req.params;
         const { title, description, price, categoryId, quantity, isActive } = req.body;
 
-        const product = await Product.findById(id);
+        const product = await Product.findById(id)
         if (!product) {
             throw new ApiError(404, "Mahsulot topilmadi");
         }
@@ -134,7 +133,7 @@ export const updateProduct = async (req, res) => {
 }
 
 
-export const deleteProduct = async (req, res) => {
+const deleteProduct = async (req, res) => {
     try {
         const {id} = req.params
 
@@ -166,7 +165,7 @@ export const deleteProduct = async (req, res) => {
     }
 }
 
-export const deleteImages = async(req, res) => {
+const deleteImages = async(req, res) => {
     try {
         const {id} = req.params
         const {removeImages} = req.body
@@ -209,7 +208,7 @@ export const deleteImages = async(req, res) => {
     }
 }
 
-export const getAllProducts = async (req, res) => {
+const getAllProducts = async (req, res) => {
     try {   
         const allproducts = await Product.find().sort({ created: -1})
 
@@ -226,7 +225,7 @@ export const getAllProducts = async (req, res) => {
 
 
 
-export const getMyProducts = async (req, res) => {
+const getMyProducts = async (req, res) => {
     try {
         
         const filter = {author: req.user._id}
@@ -259,7 +258,7 @@ export const getMyProducts = async (req, res) => {
     }
 }
 
-export const getProductByslug = async (req, res) => {
+const getProductByslug = async (req, res) => {
     try {
         const  {slug} = req.params
 
@@ -297,7 +296,7 @@ export const getProductByslug = async (req, res) => {
     }
 }
 // *
-export const getProductBySearch = async (req, res) => {
+const getProductBySearch = async (req, res) => {
     try {
         const { matn, tag, sort, page, limit } = req.query;
 
@@ -357,4 +356,15 @@ export const getProductBySearch = async (req, res) => {
     } catch (error) {
         throw error;
     }
+}
+
+module.exports = {
+    createProduct,
+    updateProduct,
+    deleteProduct,
+    deleteImages,
+    getAllProducts,
+    getMyProducts,
+    getProductByslug,
+    getProductBySearch
 }

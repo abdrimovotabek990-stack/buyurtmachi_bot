@@ -2,12 +2,16 @@ const express = require('express')
 const dotenv = require('dotenv')
 const mongoose = require('mongoose')
 const cokieParser = require('cookie-parser')
+const routes = require('./routes/route.js')
+dotenv.config()
 
 const app = express()
-dotenv.config()
+
 app.use(express.json())
 app.use(cokieParser())
 
+
+app.use('/api', routes)
 
 const startBot = () => {
     try {

@@ -1,14 +1,12 @@
-const adminModel = require("./auth.model");
-const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { loginSchema } = require("./auth.validate");
-const { generateToken, loginAdmin } = require("./auth.service");
+const { loginSchema } = require("./auth.validate.js");
 const { cookieOptions } = require("../../config/cookieOptions");
-const ApiError = require("../../utils/ApiError");
+const User = require("../../models/admin.model.js");
+const { loginAdmin } = require("./auth.service.js");
+const  generateToken  = require("../../utils/tokens.utils.js");
+const Admin = require('../../models/admin.model.js')
 
-
-
-export const login = async (req, res) => {
+const login = async (req, res) => {
   try {
     const {error, value} = loginSchema.validate(req.body, {abortEarly: false})
 
@@ -39,14 +37,13 @@ export const login = async (req, res) => {
     });
     
   } catch (error) {
-    return res.status(500).json({
-      message: "Kirish jarayonida xatolik yuz berdi, itimos qaytadan urinib ko'ring",
-      error: error.message,
+    return res.status(error.statusCode || 500).json({
+      message: error.message || "Kirish jarayonida xatolik yuz berdi, iltimos qaytadan urinib ko'ring",
     });
   }
 };
 
-export const logout = async (req, res) => {
+const logout = async (req, res) => {
   try {
     res.clearCookie('accessToken', cookieOptions);
     res.clearCookie('refreshToken', cookieOptions);
@@ -60,7 +57,7 @@ export const logout = async (req, res) => {
   }
 };
 
-export const refreshToken = async (req, res) => {
+const refreshToken = async (req, res) => {
   try {
     const checkRefreshToken = req.cookies.refreshToken;
 
@@ -77,7 +74,7 @@ export const refreshToken = async (req, res) => {
       return res.status(401).json({ message: "Refresh token muddati tugagan yoki yaroqsiz" });
     }
 
-    const user = await User.findById(decoded.userId);
+    const user = await Admin.findById(decoded.userId);
 
     if (!user || user.tokenVersion !== decoded.tokenVersion) {
       res.clearCookie('accessToken', cookieOptions);
@@ -106,3 +103,9 @@ export const refreshToken = async (req, res) => {
   }
 };
 
+module.exports = {
+  login,
+  logout,
+  refreshToken,
+};
+  

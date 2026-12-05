@@ -1,7 +1,8 @@
 const bcrypt = require("bcrypt");
-const { findByEmail } = require("../repositories/admin.repository");
-const ApiError = require("../utils/ApiError");
-const { generateToken } = require("../utils/generateToken");
+const jwt = require("jsonwebtoken");
+const { findByEmail } = require("./auth.repo.js");
+const ApiError = require("../../utils/ApiError.utils.js");
+const generateToken = require("../../utils/tokens.utils.js");
 
 const loginAdmin = async ({ email, password }) => {
   const admin = await findByEmail(email);
@@ -26,7 +27,6 @@ const loginAdmin = async ({ email, password }) => {
     },
   };
 };
-
 
 
 module.exports = { loginAdmin };

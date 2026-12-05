@@ -1,13 +1,13 @@
-import sanitizeHtml from "sanitize-html";
+const sanitizeHtml = require("sanitize-html");  
 
-export const sanitizeTitle = (title = "") => {
+const sanitizeTitle = (title = "") => {
     return sanitizeHtml(title, {
         allowedTags: [],
         allowedAttributes: {},
     }).trim();
 };
 
-export const sanitizeDescription = (description = "") => {
+const sanitizeDescription = (description = "") => {
     return sanitizeHtml(description, {
         allowedTags: [
             "p", "br", "b", "i", "em", "strong",
@@ -22,7 +22,7 @@ export const sanitizeDescription = (description = "") => {
 };
 
 
-export const parseArrayField = (value) => {
+const parseArrayField = (value) => {
     if (!value) return [];
     if (Array.isArray(value)) return value.filter(Boolean);
     if (typeof value === 'string') {
@@ -34,4 +34,10 @@ export const parseArrayField = (value) => {
         return value.split(',').map((item) => item.trim()).filter(Boolean);
     }
     return [];
+};
+
+module.exports = {
+    sanitizeTitle,
+    sanitizeDescription,
+    parseArrayField,
 };

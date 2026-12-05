@@ -1,9 +1,20 @@
-const {rateLimit} = require("express-rate-limit");
+const { RateLimiterMemory } = require("rate-limiter-flexible");
 
-const rateLimiter = rateLimit({ 
-    windowMs: 5 * 60 * 1000, 
-    limit: 5,
-    message: "Siz juda ko'p so'rov yubordingiz, iltimos 5 daqiqa kuting va qayta urinib ko'ring",
+const limiter = new RateLimiterMemory({
+  points: 5, // 5 ta urinish
+  duration: 15 * 60, // 15 daqiqa (soniyalarda)
 });
 
-export default rateLimiter;
+const rateLimiter = async (req, res, next) => {
+  try {
+    await limiter.consume(req.ip);
+    next();
+  } catch (rejRes) {
+    return res.status(429).json({
+      success: false,
+      message: "Juda ko'p urinish qildingiz, 15 daqiqadan keyin qayta urinib ko'ring",
+    });
+  }
+};
+
+module.exports = rateLimiter;

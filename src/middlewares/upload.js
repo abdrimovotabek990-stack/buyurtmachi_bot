@@ -2,7 +2,7 @@ const fs =require("fs").promises;
 const multer = require("multer");
 const { fileTypeFromFile } = require("file-type");
 const { uploadNewsMulter } = require("../config/upload.js");
-const ApiError = require("../utils/ApiError.js");
+const ApiError = require("../utils/ApiError.utils.js");
 // ***
 const ALLOWED_MAGIC_MIMES = new Set([
     "image/jpeg",
@@ -16,7 +16,7 @@ const removeTempFiles = async (files = []) => {
     );
 };
 
-export const uploadNewsImages = (req, res, next) => {
+const uploadNewsImages = (req, res, next) => {
     uploadNewsMulter.array("images", 5)(req, res, async (err) => {
         if (err) {
             if (err instanceof multer.MulterError) {
@@ -54,7 +54,7 @@ export const uploadNewsImages = (req, res, next) => {
     });
 };
 
-export const parseNewsBody = (req, _res, next) => {
+const parseNewsBody = (req, _res, next) => {
     if (!req.body) {
         req.body = {};
     }
@@ -79,3 +79,5 @@ export const parseNewsBody = (req, _res, next) => {
 
     next();
 };
+
+module.exports = { uploadNewsImages, parseNewsBody };

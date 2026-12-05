@@ -1,8 +1,8 @@
-import fs from "fs";
-import path from "path";
-import multer from "multer";
-import { v4 as uuidv4 } from "uuid";
-import ApiError from "../utils/ApiError.utils.js";
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
+const { v4: uuidv4 } = require("uuid");
+const ApiError = require("../utils/ApiError.utils.js");
 
 const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || "uploads", "news");
 const MAX_FILE_SIZE = Number(process.env.MAX_FILE_SIZE) || 5 * 1024 * 1024; // 5 MB
@@ -42,7 +42,7 @@ const fileFilter = (_req, file, cb) => {
     cb(null, true);
 };
 
-export const uploadNewsMulter = multer({
+const uploadNewsMulter = multer({
     storage,
     fileFilter,
     limits: {
@@ -50,3 +50,5 @@ export const uploadNewsMulter = multer({
         files: 5,
     },
 });
+
+module.exports = { uploadNewsMulter };

@@ -5,10 +5,11 @@ const express = require("express");
 const router = express.Router();
 
 
-router.get('/api/categories', getAllCategories)
-router.get('/api/categories/:id', getOneCategory)
-router.post('/api/categories', createCategory)
-router.patch('/api/categories/:id', updateCategory)
-router.delete('/api/categories/:id', deleteCategory)
+router.post('/create', createCategory)
+router.patch('/update/:id', updateCategory)
+router.delete('/delete/:id', deleteCategory)
+router.get('/all', getAllCategories)
+router.get('/:id', getOneCategory)
 
-export default router;
+
+module.exports = router

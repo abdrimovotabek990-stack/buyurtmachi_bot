@@ -1,11 +1,12 @@
-const Category = require('../../models/categories.model');
-const asyncHandler = require("../../middlewares/asyncHandler");
-const ApiError = require("../../utils/ApiError");
+const Category = require('../../models/categories.model.js');
+const asyncHandler = require('../../utils/asyncHandler.utils.js')
+const ApiError = require("../../utils/ApiError.utils.js");
 const slugify = require("slugify");
-const News = require("../news/news.model");
+const News = require('../../');
+const productModel = require('../../models/product.model.js');
 
 
-const createCategory = async (req, res) => {
+const createCategory = asyncHandler(async (req, res) => {
         const { name } = req.body;
 
         const existingCategory = await Category.findOne({ name: name.trim() });    
@@ -23,17 +24,16 @@ const createCategory = async (req, res) => {
             slug = `${slug}-${randomNum}`;
         }
 
-        
         const category = await Category.create({ name: name.trim(), slug });
 
         res.status(201).json({
             success: true,
             message: 'Kategoriya yaratildi',
             data: category
-        });  
-}
+        });   
+    })
 
-const updateCategory = async (req, res) => {
+const updateCategory = asyncHandler(async (req, res) => {
         const { id } = req.params;
         const { name } = req.body;
 
@@ -69,9 +69,9 @@ const updateCategory = async (req, res) => {
             message: 'Kategoriya yangilandi',
             data: category
         }); 
-}
+})
 
-const deleteCategory = async (req, res) => {
+const deleteCategory = asyncHandler(async (req, res) => {
 
         const { id } = req.params;
 
@@ -80,9 +80,10 @@ const deleteCategory = async (req, res) => {
             throw new ApiError(404, 'Kategoriya topilmadi');
         }
 
-        const newsCount = await News.countDocuments({ category: id });
-        if (newsCount > 0) {
-            throw new ApiError(400, 'Bu kategoriyada yangiliklar mavjud bo\'lganligi sababli uni o\'chirish mumkin emas');
+        const categoryCount = await productModel.countDocuments({ category: id });
+        
+        if (categoryCount > 0) {
+            throw new ApiError(400, 'Bu kategoriyada mahsulotlar mavjud bo\'lganligi sababli uni o\'chirish mumkin emas');
         }
 
         await category.deleteOne();
@@ -92,20 +93,20 @@ const deleteCategory = async (req, res) => {
             message: 'Kategoriya o\'chirildi',
             data: category
         });
-}
+})
 
 
-const getAllCategories = async(req, res) => {
-    const categories = await Category.find().sort({ created: -1})
+const getAllCategories = asyncHandler(async (req, res) => {
+    const categories = await Category.find().sort({ created: -1 });
 
     res.status(200).json({
         success: true,
         message: " Kategoriyalar ro'yhati",
         data: categories
-    })
-}
+    });
+});
 
-const getOneCategory = async(req, res) => {
+const getOneCategory = asyncHandler(async (req, res) => {
     const {id} = req.params
 
     const category = await Category.findById(id)
@@ -119,7 +120,7 @@ const getOneCategory = async(req, res) => {
         message: "Kategoriya topildi",
         data: category
     })
-}
+})
 
 module.exports = {
     createCategory,
