@@ -1,56 +1,59 @@
-const jwt = require("jsonwebtoken");
 const { loginSchema } = require("./auth.validate.js");
 const { cookieOptions } = require("../../config/cookieOptions");
-const User = require("../../models/admin.model.js");
-const { loginAdmin } = require("./auth.service.js");
-const  generateToken  = require("../../utils/tokens.utils.js");
-const Admin = require('../../models/admin.model.js')
+const {
+  loginAdmin,
+  logoutAdmin,
+  refreshAdminToken,
+} = require("./auth.service.js");
 
 const login = async (req, res) => {
   try {
-    const {error, value} = loginSchema.validate(req.body, {abortEarly: false})
+    const { error, value } = loginSchema.validate(req.body, { abortEarly: false });
 
-    if(error) {
+    if (error) {
       return res.status(400).json({
         success: false,
-        message: error.details.map(mess => mess.message)
-      })
+        message: error.details.map((mess) => mess.message),
+      });
     }
 
-    const result = await loginAdmin(value);
+    const result = await loginAdmin(value);  //login servesga yozildi(paarolni bcrypt bn solishtirhs va jwt orqali tekshirish)
 
-    res.cookie('accessToken', result.accessToken, {
+    res.cookie("accessToken", result.accessToken, {
       ...cookieOptions,
-      maxAge: 15 * 60 * 1000,    
+      maxAge: 15 * 60 * 1000,
     });
 
-    res.cookie('refreshToken', result.refreshToken, {
+    res.cookie("refreshToken", result.refreshToken, {
       ...cookieOptions,
-      maxAge: 7 * 24 * 60 * 60 * 1000, 
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
-    
+
     return res.status(200).json({
-      message: "Tizimga kiridingiz",
+      message: "Tizimga kirdingiz",
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,
       user: result.user,
     });
-    
   } catch (error) {
     return res.status(error.statusCode || 500).json({
-      message: error.message || "Kirish jarayonida xatolik yuz berdi, iltimos qaytadan urinib ko'ring",
+      message:
+        error.message ||
+        "Kirish jarayonida xatolik yuz berdi, iltimos qaytadan urinib ko'ring",
     });
   }
 };
 
 const logout = async (req, res) => {
   try {
-    res.clearCookie('accessToken', cookieOptions);
-    res.clearCookie('refreshToken', cookieOptions);
+    await logoutAdmin(req.cookies.refreshToken);
+
+    res.clearCookie("accessToken", cookieOptions);
+    res.clearCookie("refreshToken", cookieOptions);
 
     return res.status(200).json({ message: "Tizimdan muvaffaqiyatli chiqdingiz" });
   } catch (error) {
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       message: "Chiqishda xatolik yuz berdi, qaytadan urinib ko'ring",
       error: error.message,
     });
@@ -59,46 +62,29 @@ const logout = async (req, res) => {
 
 const refreshToken = async (req, res) => {
   try {
-    const checkRefreshToken = req.cookies.refreshToken;
+    const tokens = await refreshAdminToken(req.cookies.refreshToken);
 
-    if (!checkRefreshToken) {
-      return res.status(401).json({ message: "Refresh token topilmadi" });
-    }
-
-    let decoded;
-    try {
-      decoded = jwt.verify(checkRefreshToken, process.env.JWT_REFRESH_SECRET);
-    } catch (err) {
-      res.clearCookie('accessToken', cookieOptions);
-      res.clearCookie('refreshToken', cookieOptions);
-      return res.status(401).json({ message: "Refresh token muddati tugagan yoki yaroqsiz" });
-    }
-
-    const user = await Admin.findById(decoded.userId);
-
-    if (!user || user.tokenVersion !== decoded.tokenVersion) {
-      res.clearCookie('accessToken', cookieOptions);
-      res.clearCookie('refreshToken', cookieOptions);
-      return res.status(401).json({ message: "Token yaroqsizlig uchun bekor qilingan, qaytadan kiring" });
-    }
-
-    const tokens = await generateToken(user)
-
-    res.cookie('accessToken', tokens.accessToken, {
+    res.cookie("accessToken", tokens.accessToken, {
       ...cookieOptions,
-      maxAge: 15 * 60 * 1000, // 15 minut ishlaydi
+      maxAge: 15 * 60 * 1000,
     });
 
-    res.cookie('refreshToken', tokens.refreshToken, {
+    res.cookie("refreshToken", tokens.refreshToken, {
       ...cookieOptions,
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 kun ishlaydi
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     return res.status(200).json({ message: "Tokeningiz yangilandi" });
   } catch (error) {
-    return res.status(500).json({
-      message: "Tokenni yangilashda server xatoligi yuz berdi, qaytadan urinib ko'ring",
-      error: error.message,
+    if (error.statusCode === 401) {
+      res.clearCookie("accessToken", cookieOptions);
+      res.clearCookie("refreshToken", cookieOptions);
+    }
+
+    return res.status(error.statusCode || 500).json({
+      message:
+        error.message ||
+        "Tokenni yangilashda server xatoligi yuz berdi, qaytadan urinib ko'ring",
     });
   }
 };
@@ -108,4 +94,3 @@ module.exports = {
   logout,
   refreshToken,
 };
-  

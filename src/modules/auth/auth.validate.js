@@ -5,11 +5,8 @@ const loginSchema = Joi.object({
     password: Joi.string().min(8).max(64).required(),
 })
 
-const ObjectIdSchema = Joi.object({
-    id: Joi.string().hex().length(24)
-})
+
 
 module.exports = {
     loginSchema,
-    ObjectIdSchema
 }

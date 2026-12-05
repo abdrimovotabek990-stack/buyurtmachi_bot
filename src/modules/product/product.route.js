@@ -14,7 +14,7 @@ const {
 
 const router = express.Router();
 
-router.post("/", authenticate, uploadNewsImages, parseNewsBody, createProduct);
+router.post("/create", authenticate, uploadNewsImages, parseNewsBody, createProduct);
 router.patch("/:id", authenticate, uploadNewsImages, parseNewsBody, updateProduct);
 router.delete("/delete/:id", authenticate, deleteImages);
 router.delete("/:id", authenticate, deleteProduct);

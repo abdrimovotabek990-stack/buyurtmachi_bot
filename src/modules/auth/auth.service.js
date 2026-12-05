@@ -1,6 +1,10 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { findByEmail } = require("./auth.repo.js");
+const {
+  findByEmail,
+  findById,
+  incrementTokenVersion,
+} = require("./auth.repo.js");
 const ApiError = require("../../utils/ApiError.utils.js");
 const generateToken = require("../../utils/tokens.utils.js");
 
@@ -28,5 +32,45 @@ const loginAdmin = async ({ email, password }) => {
   };
 };
 
+const logoutAdmin = async (refreshToken) => {
+  if (!refreshToken) return;
 
-module.exports = { loginAdmin };
+  try {
+    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    await incrementTokenVersion(decoded.userId);
+  } catch (err) {
+    return;
+  }
+};
+
+const refreshAdminToken = async (refreshToken) => {
+  if (!refreshToken) {
+    throw new ApiError(401, "Refresh token topilmadi");
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+  } catch (err) {
+    throw new ApiError(401, "Refresh token muddati tugagan yoki yaroqsiz");
+  }
+
+  const user = await findById(decoded.userId);
+
+  if (!user || user.tokenVersion !== decoded.tokenVersion) {
+    throw new ApiError(401, "Token yaroqsizligi uchun bekor qilingan, qaytadan kiring");
+  }
+
+  const tokens = await generateToken(user);
+
+  return {
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+  };
+};
+
+module.exports = {
+  loginAdmin,
+  logoutAdmin,
+  refreshAdminToken,
+};

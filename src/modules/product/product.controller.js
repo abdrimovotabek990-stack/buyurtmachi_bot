@@ -1,20 +1,21 @@
 const { sanitizeDescription, sanitizeTitle } = require("../../utils/sanitize.utils.js");
 
 const Product = require("../../models/product.model.js");
-const Category = require("../../models/categories.model.js");
 const ApiError = require("../../utils/ApiError.utils.js");
 const { formatUploadedFiles, deleteFiles } = require("./product.service.js");
+const Category = require("../../models/categories.model.js");
 
     
 const createProduct = async (req, res, next) => {
     const uploadImages = req.files || [];
     try {
         const { title, description, price, categoryId, quantity = 0, isActive = true } = req.body;
-        const tags = req.body.tags || [];
+
+        
 
         const categoryExist = await Category.findById(categoryId);
         if (!categoryExist) {
-            throw new ApiError(404, 'Ushbu turdagi kategoriya topilmadi');
+            throw new ApiError(404, 'Kategoriya topilmadi');
         }
 
         if (uploadImages.length > 5) {
@@ -46,7 +47,7 @@ const createProduct = async (req, res, next) => {
         }
         res.status(500).json({
             success: false,
-            message: error.message || 'Yangilik yaratishda xatolik yuz berdi'
+            message: error.message 
         });
     }
 };
@@ -66,7 +67,7 @@ const updateProduct = async (req, res) => {
         if (categoryId !== undefined) {
             const categoryExist = await Category.findById(categoryId);
             if (!categoryExist) {
-                throw new ApiError(404, 'Ushbu turdagi kategoriya topilmadi');
+                throw new ApiError(404, 'Kategoriya topilmadi');
             }
             product.category = categoryId;
         }
