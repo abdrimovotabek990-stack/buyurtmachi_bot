@@ -46,7 +46,7 @@ const login = async (req, res) => {
 
 const logout = async (req, res) => {
   try {
-    await logoutAdmin(req.cookies.refreshToken);
+    await logoutAdmin(req.cookies.refreshToken); //service
 
     res.clearCookie("accessToken", cookieOptions);
     res.clearCookie("refreshToken", cookieOptions);
