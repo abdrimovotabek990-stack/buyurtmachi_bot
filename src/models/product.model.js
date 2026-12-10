@@ -11,13 +11,18 @@ const imageSchema = new Schema({
 
 
 const productSchema = new Schema({
-    name: {type: String, required: true, unique: true},
-    image: {type: imageSchema, required: true},
-    description: {type: String, maxlength: 300},
+    title: { type: String, required: true, trim: true, unique: true },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    description: {type: String,required: true, maxlength: 300},
     price: {type: Number, required: true, min: 0},
-    category: {type: Schema.Types.ObjectId, ref: 'Category', required: true},
+    category: {type: Schema.Types.ObjectId, ref: 'Category', required: true, index: true},
     quantity: {type: Number, required: true, min: 0},
-    isactive: {type: Boolean, default: true},
+    isActive: {type: Boolean, default: true},
+    images: 
+    {type: [imageSchema], 
+        default: [],
+        validator:(arr) => Array.isArray(arr) && arr.length <= 5
+    },
 }, {
     timestamps: true,
 });

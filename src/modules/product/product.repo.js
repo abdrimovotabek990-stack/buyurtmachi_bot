@@ -1,7 +1,7 @@
 const Product = require("../../models/product.model.js");
 
 const findById = (id) => {
-  return Product.findById(id).populate("category", "name slug");
+  return Product.findById(id).populate("category", "name");
 };
 
 const findBySlug = (slug, excludeId = null) => {
@@ -17,17 +17,27 @@ const updateById = (id, data) => {
   return Product.findByIdAndUpdate(id, data, {
     new: true,
     runValidators: true,
-  }).populate("category", "name slug");
+  }).populate("category", "name");
 };
 
 const deleteById = (id) => {
   return Product.findByIdAndDelete(id);
 };
 
-const findAll = () => {
-  return Product.find().sort({ created: -1 });
+const findAll = (filter = {}) => {
+  return Product.find(filter)
+    .populate("category", "name")
+    .sort({ createdAt: -1 });
 };
 
+const findBySearch = (searchTerm) => {
+  const regex = new RegExp(searchTerm, "i");
+  return Product.find({
+    $or: [{ title: regex }, { description: regex }],
+  })
+    .populate("category", "name")
+    .sort({ createdAt: -1 });
+};
 
 module.exports = {
   findById,
@@ -36,4 +46,5 @@ module.exports = {
   updateById,
   deleteById,
   findAll,
+  findBySearch,
 };

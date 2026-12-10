@@ -42,7 +42,7 @@ const fileFilter = (_req, file, cb) => {
     cb(null, true);
 };
 
-const uploadNewsMulter = multer({
+const uploadProductMulter = multer({
     storage,
     fileFilter,
     limits: {
@@ -51,4 +51,4 @@ const uploadNewsMulter = multer({
     },
 });
 
-module.exports = { uploadNewsMulter };
+module.exports = { uploadProductMulter };

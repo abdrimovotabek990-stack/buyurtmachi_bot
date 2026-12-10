@@ -1,8 +1,9 @@
 const fs =require("fs").promises;
 const multer = require("multer");
 const { fileTypeFromFile } = require("file-type");
-const { uploadNewsMulter } = require("../config/upload.js");
 const ApiError = require("../utils/ApiError.utils.js");
+const { uploadProductMulter } = require("../config/upload.js");
+
 // ***
 const ALLOWED_MAGIC_MIMES = new Set([
     "image/jpeg",
@@ -16,8 +17,8 @@ const removeTempFiles = async (files = []) => {
     );
 };
 
-const uploadNewsImages = (req, res, next) => {
-    uploadNewsMulter.array("images", 5)(req, res, async (err) => {
+const uploadProductImages = (req, res, next) => {
+    uploadProductMulter.array("images", 5)(req, res, async (err) => {
         if (err) {
             if (err instanceof multer.MulterError) {
                 if (err.code === "LIMIT_FILE_SIZE") {
@@ -54,7 +55,7 @@ const uploadNewsImages = (req, res, next) => {
     });
 };
 
-const parseNewsBody = (req, _res, next) => {
+const parseProductBody = (req, _res, next) => {
     if (!req.body) {
         req.body = {};
     }
@@ -80,4 +81,4 @@ const parseNewsBody = (req, _res, next) => {
     next();
 };
 
-module.exports = { uploadNewsImages, parseNewsBody };
+module.exports = { uploadProductImages, parseProductBody };

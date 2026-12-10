@@ -1,26 +1,18 @@
 const express = require("express");
 const { authenticate } = require("../../middlewares/auth");
-const { parseNewsBody, uploadNewsImages } = require("../../middlewares/upload");
-const {
-  createProduct,
-  deleteImages,
-  deleteProduct,
-  getAllProducts,
-  getMyProducts,
-  getProductBySearch,
-  getProductByslug,
-  updateProduct,
-} = require("./product.controller");
+const { uploadProductImages, parseProductBody } = require("../../middlewares/upload");
+const { createProduct, updateProduct, deleteImages, deleteProduct, getAllProducts, getProductByslug } = require("./product.controller");
+const { getProductBySearch } = require("./product.service");
+
 
 const router = express.Router();
 
-router.post("/create", authenticate, uploadNewsImages, parseNewsBody, createProduct);
-router.patch("/:id", authenticate, uploadNewsImages, parseNewsBody, updateProduct);
-router.delete("/delete/:id", authenticate, deleteImages);
-router.delete("/:id", authenticate, deleteProduct);
-router.get("/", getAllProducts);
-router.get("/my", authenticate, getMyProducts);
-router.get("/search", getProductBySearch);
+router.post("/create", authenticate, uploadProductImages, parseProductBody, createProduct);
+router.patch("/update/:id", authenticate, uploadProductImages, parseProductBody, updateProduct);
+router.delete("/deleteimg/:id", authenticate, deleteImages);
+router.delete("/delete/:id", authenticate, deleteProduct);
+router.get("/allproducts", getAllProducts);
 router.get("/:slug", getProductByslug);
+router.get("/search", getProductBySearch);
 
 module.exports = router;

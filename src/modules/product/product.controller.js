@@ -1,5 +1,5 @@
 const { getAllCategoriesService } = require("../category/category.service");
-const { createProductService, updateProductService, deleteProductservice, getProductBySlug } = require("./product.service");
+const { createProductService, updateProductService, deleteProductservice, getProductBySlug, getAllProductsService } = require("./product.service");
 
 
 
@@ -45,7 +45,7 @@ const createProduct = async (req, res, next) => {
     //     }
 
 
-    const product = await createProductService(req.body.name)
+    const product = await createProductService(req.body, req.files);
 
     res.status(201).json({
         success: true,
@@ -236,7 +236,7 @@ const deleteImages = async(req, res) => {
 
 const getAllProducts = async (req, res) => {
     
-    const allproduct = await getAllCategoriesService();
+    const allproduct = await getAllProductsService();
     
     res.status(200).json({
         success: true,

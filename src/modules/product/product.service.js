@@ -1,5 +1,6 @@
 const fs = require("fs").promises;
 const path = require("path");
+const slugify = require("slugify");
 const ApiError = require("../../utils/ApiError.utils.js");
 const productRepo = require("./product.repo.js")
 const categoryRepo = require("../../modules/category/category.repo.js")
@@ -61,7 +62,7 @@ const generateUniqueSlug = async (title, excludeId = null) => {
 
 const createProductService = async ({ title, description, price, categoryId, quantity = 0, isActive = true }, files = []) => {
     try {
-        const category = await categotyRepo.findById(categoryId)
+        const category = await categoryRepo.findById(categoryId)
         if (!category) {
             throw new ApiError(404, "Category topilmadi")
         }
@@ -135,46 +136,49 @@ const updateProductService = async (id, data, files = []) => {
 };
 
 const deleteProductservice = async (id) => {
-    const product = await productRepo.findById(id);
-    if (!product) {
-        throw new ApiError(404, "product topilmadi");
+    try {
+        const product = await productRepo.findById(id);
+        if (!product) {
+            throw new ApiError(404, "product topilmadi");
+        }
+        const deletedProduct = await productRepo.deleteById(id);
+
+        if (product.images && product.images.length > 0) {
+            await deleteFiles(product.images);
+        }
+
+        return deletedProduct;
+    } catch (error) {
+        throw error;
     }
-    const productCount = await productRepo.countProductsByCategory(id);
-    if (productCount > 0) {
-        throw new ApiError(
-            400,
-            "Bu kategoriyada mahsulotlar mavjud bo'lganligi sababli uni o'chirish mumkin emas"
-        );
-    }
-    return productRepo.deleteById(id);
 }
 
 const getAllProductsService = async () => {
-  return productRepo.findAll();
+    return productRepo.findAll();
 };
 
 
 const getOneProductsService = async (id) => {
-  const product = await productRepo.findById(id);
-  if (!product) {
-    throw new ApiError(404, "Product topilmadi");
-  }
+    const product = await productRepo.findById(id);
+    if (!product) {
+        throw new ApiError(404, "Product topilmadi");
+    }
 
-  return product;
+    return product;
 };
 
 
 const getProductBySlug = async (slug) => {
-  const product = await productRepo.findBySlug(slug);
-  if (!product) {
-    throw new ApiError(404, "Product topilmadi");
-  }
-  return product;
+    const product = await productRepo.findBySlug(slug);
+    if (!product) {
+        throw new ApiError(404, "Product topilmadi");
+    }
+    return product;
 };
 
 const getProductBySearch = async (searchTerm) => {
-  const regex = new RegExp(searchTerm, "i");
-  return productRepo.findBySearch(regex);
+    const regex = new RegExp(searchTerm, "i");
+    return productRepo.findBySearch(regex);
 };
 
 module.exports = {
@@ -186,3 +190,4 @@ module.exports = {
     getProductBySlug,
     getProductBySearch
 };
+
