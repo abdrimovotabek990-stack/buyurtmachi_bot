@@ -1,5 +1,5 @@
 const { getAllCategoriesService } = require("../category/category.service");
-const { createProductService, updateProductService, deleteProductservice, getProductBySlug, getAllProductsService } = require("./product.service");
+const { createProductService, updateProductService, deleteProductservice, getProductBySlug, getAllProductsService, deleteImgProductservice } = require("./product.service");
 
 
 
@@ -184,14 +184,21 @@ const deleteProduct = async (req, res) => {
 //     }
 }
 
-const deleteImages = async(req, res) => {
-    const images = await deleteProductservice(req.body.id);    
+const deleteImages = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { removeImages } = req.body;
+
+        const updatedProduct = await deleteImgProductservice(id, removeImages);
 
         res.status(200).json({
             success: true,
-            message: 'Rasmlar o\'chirildi',
-            data: images
+            message: "Rasmlar o'chirildi",
+            data: updatedProduct.images,
         });
+    } catch (error) {
+        next(error);
+};
 //     try {
 //         const {id} = req.params
 //         const {removeImages} = req.body

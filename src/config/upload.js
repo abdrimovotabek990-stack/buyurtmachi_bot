@@ -4,7 +4,7 @@ const fs = require("fs");
 const { v4: uuidv4 } = require("uuid");
 const ApiError = require("../utils/ApiError.utils.js");
 
-const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || "uploads", "news");
+const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || "uploads", "products");
 const MAX_FILE_SIZE = Number(process.env.MAX_FILE_SIZE) || 5 * 1024 * 1024; // 5 MB
 
 const ALLOWED_MIME_TYPES = new Set([

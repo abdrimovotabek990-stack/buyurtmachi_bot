@@ -152,6 +152,80 @@ const deleteProductservice = async (id) => {
         throw error;
     }
 }
+const deleteImgProductservice = async (id, removeImages = []) => {
+    // try {
+    //     const product = await productRepo.findById(id);
+    //     if (!product) {
+    //         throw new ApiError(404, "Product topilmadi");
+    //     }
+
+    //     const removeImages = Array.isArray(removeImages)
+    //         ? removeImages
+    //         : [removeImages].filter(Boolean);
+
+    //     if (removeImages.length === 0) {
+    //         throw new ApiError(400, "O'chiriladigan rasmlar yuborilmadi");
+    //     }
+
+    //     const currentImages = Array.isArray(product.images) ? product.images : [];
+
+    //     const deleteImg = currentImages.filter((img) =>
+    //         removeImages.includes(img.filename)
+    //     );
+
+    //     if (deleteImg.length === 0) {
+    //         throw new ApiError(404, "Rasmlar topilmadi");
+    //     }
+
+    //     const remainingImages = currentImages.filter(
+    //         (img) => !removeImages.includes(img.filename)
+    //     );
+
+    //     const updatedProduct = await productRepo.updateById(id, { images: remainingImages });
+
+    //     await deleteFiles(deleteImg);
+
+    //     return updatedProduct;
+    // } catch (error) {
+    //     throw error;
+    // }
+    try {
+        const product = await productRepo.findById(id);
+        if (!product) {
+            throw new ApiError(404, "Product topilmadi");
+        }
+
+        const targetImages = Array.isArray(removeImages)
+            ? removeImages
+            : [removeImages].filter(Boolean);
+
+        if (targetImages.length === 0) {
+            throw new ApiError(400, "O'chiriladigan rasmlar yuborilmadi");
+        }
+
+        const currentImages = Array.isArray(product.images) ? product.images : [];
+
+        const deleteImg = currentImages.filter((img) =>
+            targetImages.includes(img.filename)
+        );
+
+        if (deleteImg.length === 0) {
+            throw new ApiError(404, "Rasmlar topilmadi");
+        }
+
+        const remainingImages = currentImages.filter(
+            (img) => !targetImages.includes(img.filename)
+        );
+
+        const updatedProduct = await productRepo.updateById(id, { images: remainingImages });
+
+        await deleteFiles(deleteImg);
+
+        return updatedProduct;
+    } catch (error) {
+        throw error;
+    }
+};
 
 const getAllProductsService = async () => {
     return productRepo.findAll();
@@ -185,6 +259,7 @@ module.exports = {
     createProductService,
     updateProductService,
     deleteProductservice,
+    deleteImgProductservice,
     getAllProductsService,
     getOneProductsService,
     getProductBySlug,
