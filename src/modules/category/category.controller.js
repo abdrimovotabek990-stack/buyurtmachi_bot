@@ -1,10 +1,6 @@
-const Category = require('../../models/categories.model.js');
+
 const asyncHandler = require('../../utils/asyncHandler.utils.js')
-const ApiError = require("../../utils/ApiError.utils.js");
-const slugify = require("slugify");
-const News = require('../../');
-const productModel = require('../../models/product.model.js');
-const { createCategoryService } = require('./category.service.js');
+const { createCategoryService, updateCategoryService, deleteCategoryService, getAllCategoriesService, getOneCategoryService } = require('./category.service.js');
 
 
 const createCategory = asyncHandler(async (req, res) => {
@@ -75,6 +71,8 @@ const updateCategory = asyncHandler(async (req, res) => {
             data: category
         }); 
 })
+
+
 
 const deleteCategory = asyncHandler(async (req, res) => {
 

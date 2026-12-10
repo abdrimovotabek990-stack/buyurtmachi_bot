@@ -1,11 +1,17 @@
 const fs = require("fs").promises;
 const path = require("path");
+const ApiError = require("../../utils/ApiError.utils.js");
+const productRepo = require("./product.repo.js")
+const categoryRepo = require("../../modules/category/category.repo.js")
 // ***
-const UPLOAD_NEWS_DIR = path.resolve(process.env.UPLOAD_DIR || "uploads", "news");
+const UPLOAD_PRODUCTS_DIR = path.resolve(
+    process.env.UPLOAD_DIR || "uploads",
+    "products"
+);
 
 const formatUploadedFiles = (files = []) => {
     return files.map((file) => ({
-        url: `/uploads/news/${file.filename}`,
+        url: `/uploads/products/${file.filename}`,
         filename: file.filename,
         mimetype: file.mimetype,
         size: file.size,
@@ -21,11 +27,11 @@ const deleteFiles = async (files = []) => {
                 let filePath;
 
                 if (typeof file === "string") {
-                    filePath = path.join(UPLOAD_NEWS_DIR, file);
+                    filePath = path.join(UPLOAD_PRODUCTS_DIR, file);
                 } else if (file?.path) {
                     filePath = file.path;
                 } else if (file?.filename) {
-                    filePath = path.join(UPLOAD_NEWS_DIR, file.filename);
+                    filePath = path.join(UPLOAD_PRODUCTS_DIR, file.filename);
                 }
 
                 if (filePath) {
@@ -40,7 +46,143 @@ const deleteFiles = async (files = []) => {
     );
 };
 
+const generateUniqueSlug = async (title, excludeId = null) => {
+    let slug = slugify(title, { lower: true, strict: true });
+    const slugExists = await productRepo.findBySlug(slug, excludeId);
+
+    if (slugExists) {
+        const randomNum = Math.random().toString(36).substring(2, 6);
+        slug = `${slug}-${randomNum}`;
+    }
+
+    return slug;
+};
+
+
+const createProductService = async ({ title, description, price, categoryId, quantity = 0, isActive = true }, files = []) => {
+    try {
+        const category = await categotyRepo.findById(categoryId)
+        if (!category) {
+            throw new ApiError(404, "Category topilmadi")
+        }
+        const trimmedTitle = title.trim();
+        const slug = await generateUniqueSlug(trimmedTitle);
+        const images = formatUploadedFiles(files);
+
+        return await productRepo.create({
+            title: trimmedTitle,
+            slug,
+            description: description?.trim(),
+            price,
+            category: categoryId,
+            quantity,
+            isActive,
+            images,
+        });
+    } catch (error) {
+        await deleteFiles(files);
+        throw error;
+    }
+}
+
+const updateProductService = async (id, data, files = []) => {
+    try {
+        const product = await productRepo.findById(id);
+        if (!product) {
+            throw new ApiError(404, "Product topilmadi");
+        }
+
+        const updateData = {};
+
+        if (data.title !== undefined) {
+            const trimmedTitle = data.title.trim();
+            updateData.title = trimmedTitle;
+
+            if (trimmedTitle !== product.title) {
+                updateData.slug = await generateUniqueSlug(trimmedTitle, id);
+            }
+        }
+
+        if (data.categoryId !== undefined) {
+            const category = await categoryRepo.findById(data.categoryId);
+            if (!category) {
+                throw new ApiError(404, "Kategoriya topilmadi");
+            }
+            updateData.category = data.categoryId;
+        }
+
+        if (data.description !== undefined) updateData.description = data.description.trim();
+        if (data.price !== undefined) updateData.price = data.price;
+        if (data.quantity !== undefined) updateData.quantity = data.quantity;
+        if (data.isActive !== undefined) updateData.isActive = data.isActive;
+
+        const oldImages = product.images || [];
+        if (files.length > 0) {
+            updateData.images = formatUploadedFiles(files);
+        }
+
+        const updatedProduct = await productRepo.updateById(id, updateData);
+
+        if (files.length > 0 && oldImages.length > 0) {
+            await deleteFiles(oldImages);
+        }
+
+        return updatedProduct;
+    } catch (error) {
+        await deleteFiles(files);
+        throw error;
+    }
+};
+
+const deleteProductservice = async (id) => {
+    const product = await productRepo.findById(id);
+    if (!product) {
+        throw new ApiError(404, "product topilmadi");
+    }
+    const productCount = await productRepo.countProductsByCategory(id);
+    if (productCount > 0) {
+        throw new ApiError(
+            400,
+            "Bu kategoriyada mahsulotlar mavjud bo'lganligi sababli uni o'chirish mumkin emas"
+        );
+    }
+    return productRepo.deleteById(id);
+}
+
+const getAllProductsService = async () => {
+  return productRepo.findAll();
+};
+
+
+const getOneProductsService = async (id) => {
+  const product = await productRepo.findById(id);
+  if (!product) {
+    throw new ApiError(404, "Product topilmadi");
+  }
+
+  return product;
+};
+
+
+const getProductBySlug = async (slug) => {
+  const product = await productRepo.findBySlug(slug);
+  if (!product) {
+    throw new ApiError(404, "Product topilmadi");
+  }
+  return product;
+};
+
+const getProductBySearch = async (searchTerm) => {
+  const regex = new RegExp(searchTerm, "i");
+  return productRepo.findBySearch(regex);
+};
+
 module.exports = {
-    formatUploadedFiles,
-    deleteFiles,
+    createProductService,
+    updateProductService,
+    deleteProductservice,
+    getAllProductsService,
+    getOneProductsService,
+    getProductBySlug,
+    getProductBySearch
 };
