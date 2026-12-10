@@ -9,6 +9,7 @@ const createProductSchema = Joi.object({
     categoryId: objectId.required(),
     quantity: Joi.number().integer().min(0).default(0),
     isActive: Joi.boolean().default(true),
+    im
 });
 
 const updateProductSchema = Joi.object({

@@ -5,13 +5,14 @@ const ApiError = require("../../utils/ApiError.utils.js");
 const { formatUploadedFiles, deleteFiles } = require("./product.service.js");
 const Category = require("../../models/categories.model.js");
 
-    
+
 const createProduct = async (req, res, next) => {
     const uploadImages = req.files || [];
     try {
         const { title, description, price, categoryId, quantity = 0, isActive = true } = req.body;
 
-        
+        const cleanTitle = sanitizeTitle(title);
+        const cleanDescription = sanitizeDescription(description);
 
         const categoryExist = await Category.findById(categoryId);
         if (!categoryExist) {
@@ -25,8 +26,8 @@ const createProduct = async (req, res, next) => {
         const images = formatUploadedFiles(uploadImages);
 
         const product = await Product.create({
-            title: sanitizeTitle(title),
-            description: sanitizeDescription(description),
+            title: cleanTitle,
+            description: cleanDescription,
             price: Number(price),
             category: categoryId,
             quantity: Number(quantity),
