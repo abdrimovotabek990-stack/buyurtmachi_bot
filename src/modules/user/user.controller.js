@@ -1,6 +1,6 @@
-const userModel = require("../../models/user.model");
+
 const asyncHandler = require("../../utils/asyncHandler.utils");
-const { getAllUser, blockUserByTgId, unblockUserId } = require("./user.service");
+const { getAllUser, blockUserByTgId, unblockUserByTgId } = require("./user.service");
 
 const getAllUsers = asyncHandler(async (req, res) => {
 
@@ -117,7 +117,7 @@ const blockUser = asyncHandler(async (req, res) => {
 
 const unblockUser = asyncHandler(async (req, res) => {
     const { telegramId } = req.params;
-    const user = await unblockUserId(telegramId);
+    const user = await unblockUserByTgId(telegramId);
 
     res.status(200).json({
         success: true,

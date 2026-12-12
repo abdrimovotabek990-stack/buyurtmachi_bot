@@ -1,6 +1,6 @@
 
 const ApiError = require('../../utils/ApiError.utils.js');
-const { findByTgId, updateBlockStatus } = require('./user.repo.js');
+const { findByTgId, updateBlockStatus, getUsers } = require('./user.repo.js');
 
 const getAllUser = async (query) => {
     const { page = 1, limit = 10, search, isBlocked } = query;
@@ -24,7 +24,7 @@ const getAllUser = async (query) => {
         ];
     }
 
-    const { users, totalUsers } = await userRepo.getUsers(
+    const { users, totalUsers } = await getUsers(
         filter,
         skip,
         limitNum
@@ -64,7 +64,7 @@ const blockUserByTgId = async (telegramId, Admin) => {
 
 
 
-const unblockUserId = async (telegramId) => {
+const unblockUserByTgId = async (telegramId) => {
     const user = await findByTgId(telegramId);
     if(!user){
         throw new ApiError(404, "Foydalanuvchi topilmadi");
@@ -79,5 +79,5 @@ const unblockUserId = async (telegramId) => {
 module.exports = {
     getAllUser,
     blockUserByTgId,
-    unblockUserId
+    unblockUserByTgId,
 }

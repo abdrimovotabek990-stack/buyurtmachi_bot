@@ -8,6 +8,7 @@ const userSchema = new Schema({
     telegramId: {type: String, unique: true},
     location: {type: String, maxlength: 100},
     isBlocked: {type: Boolean, default: false },
+    isRegister: {type: Boolean, default: false },
 }, {
     timestamps: true,
 });

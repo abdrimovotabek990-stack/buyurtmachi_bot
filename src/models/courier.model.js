@@ -2,7 +2,8 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const courierSchema = new Schema({
-    name: {type: String, required: true, minlength: 2, maxlength: 50},
+    firstname: {type: String, required: true, minlength: 2, maxlength: 50},
+    lastname: {type: String, minlength: 2, maxlength: 50},
     phoneNumber: {type: String, required: true, unique: true},
     telegramId: {type: String, unique: true},
     personalId: {type: String, required: true, unique: true},

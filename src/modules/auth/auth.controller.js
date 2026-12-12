@@ -1,5 +1,8 @@
 const { loginSchema } = require("./auth.validate.js");
 const { cookieOptions } = require("../../config/cookieOptions");
+const dotenv = require('dotenv')
+dotenv.config()
+
 const {
   loginAdmin,
   logoutAdmin,
