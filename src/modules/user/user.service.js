@@ -1,7 +1,8 @@
-const userRepo = require ('./user.repo.js')
-const ApiError = require('../../utils/ApiError.utils.js')
 
-const getAllUsers = async (query) => {
+const ApiError = require('../../utils/ApiError.utils.js');
+const { findByTgId, updateBlockStatus } = require('./user.repo.js');
+
+const getAllUser = async (query) => {
     const { page = 1, limit = 10, search, isBlocked } = query;
 
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
@@ -44,12 +45,12 @@ const getAllUsers = async (query) => {
 
 
 
-const blockUser = async (telegramId, Admin) => {
+const blockUserByTgId = async (telegramId, Admin) => {
     if (Admin?.telegramId && Admin.telegramId === telegramId) {
         throw new ApiError(400, "Admin o'zini o'zi bloklay olmaydi");
     }
 
-    const user = await userRepo.findByTelegramId(telegramId);
+    const user = await findByTgId(telegramId);
     if (!user) {
         throw new ApiError(404, "Foydalanuvchi topilmadi");
     }
@@ -58,25 +59,25 @@ const blockUser = async (telegramId, Admin) => {
         throw new ApiError(400, "Foydalanuvchi allaqachon bloklangan");
     }
 
-    return await userRepo.updateBlockStatus(telegramId, true);
+    return await updateBlockStatus(telegramId, true);
 };
 
 
 
-const unblockUser = async (telegramId) => {
-    const user = await userRepo.findByTelegramId(telegramId);
+const unblockUserId = async (telegramId) => {
+    const user = await findByTgId(telegramId);
     if(!user){
         throw new ApiError(404, "Foydalanuvchi topilmadi");
     }
     if (!user.isBlocked) {
         throw new ApiError(400, "Foydalanuvchi bloklanmagan");
     }
-    return await userRepo.updateBlockStatus(telegramId, false);
+    return await updateBlockStatus(telegramId, false);
 }
 
 
 module.exports = {
-    getAllUsers,
-    blockUser,
-    unblockUser
+    getAllUser,
+    blockUserByTgId,
+    unblockUserId
 }

@@ -1,7 +1,16 @@
-const Joi = require("joi")
+const Joi = require("joi");
+
+const telegramIdSchema = Joi.object({
+    telegramId: Joi.string().trim().required()
+});
+
+
 
 const blockUserSchema = Joi.object({
-    reason: Joi.string().min(3).max(300)
-})
+    reason: Joi.string().trim().min(3).max(300).optional(),
+});
 
-module.exports = blockUserSchema
+module.exports = {
+    telegramIdSchema,
+    blockUserSchema,
+};
