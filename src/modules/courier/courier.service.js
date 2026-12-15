@@ -1,5 +1,5 @@
 const ApiError = require("../../utils/ApiError.utils");
-const { getCoureir, findCourierById } = require("./courier.repo");
+const { getCoureir, findCourierById, findCourierByPhoneOrPersonalId, createCourier, updateCourierById, deleteCourierById } = require("./courier.repo");
 
 
 const getAllCourier = async (query) => {
@@ -24,7 +24,7 @@ const getAllCourier = async (query) => {
         ];
     }
 
-    const { courier, totalCourier } = await getCoureir(
+    const { couriers, totalCourier } = await getCoureir(
         filter,
         skip,
         limitNum
@@ -33,7 +33,7 @@ const getAllCourier = async (query) => {
     const totalPages = Math.ceil(totalCourier / limitNum) || 1;
 
     return {
-        courier,
+        couriers,
         meta: {
             page: pageNum,
             limit: limitNum,
@@ -82,7 +82,7 @@ const addCourierService = async (data) => {
             throw new ApiError(400, "Bu telefon no'mer bilan courier allaqachon ro'yhatdan o'tgan");
         }
         if (existingCourier.personalId === personalId) {
-            throw new ApiError(400, "Bu telefon no'mer bilan courier allaqachon ro'yhatdan o'tgan");
+            throw new ApiError(400, "Bu PERSONALID bilan courier allaqachon ro'yhatdan o'tgan");
         }
     }
 

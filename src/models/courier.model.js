@@ -6,7 +6,7 @@ const courierSchema = new Schema({
     lastname: {type: String, minlength: 2, maxlength: 50},
     phoneNumber: {type: String, required: true, unique: true},
     telegramId: {type: String, unique: true},
-    personalId: {type: String, required: true, unique: true},
+    personalId: {type: String, required: true, unique: true, sparse: true},
     isConnected: {type: Boolean, default: false},
     isBlocked: {type: Boolean, default: false },
 }, {
