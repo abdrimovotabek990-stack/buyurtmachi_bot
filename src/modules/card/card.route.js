@@ -7,10 +7,10 @@ const router = express.Router();
 
 router.use(authenticate);
 
-router.get("/:userId", getCart);
-router.post("/add", addToCart);
-router.put("/edit/:userId/items/:itemId", editCartItem);
-router.delete("/delete/:userId/items/:itemId", deleteCartItem);
-router.delete("/clear/:userId", clearCart);
+router.get("/getCart/:userId", getCart);
+router.post("/addCard", addToCart);
+router.put("/editCard/:userId/items/:itemId", editCartItem);
+router.delete("/deleteCard/:userId/items/:itemId", deleteCartItem);
+router.delete("/clearCard/:userId", clearCart);
 
-module.exports = router;
+module.exports = router;    

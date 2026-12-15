@@ -1,11 +1,6 @@
 const asyncHandler = require("../../utils/asyncHandler.utils");
-const {
-    getCartService,
-    addToCartService,
-    editCartItemService,
-    deleteCartItemService,
-    clearCartService,
-} = require("./cart.service");
+const { getCartService, addToCartService, editCartItemService, deleteCartItemService, clearCartService } = require("./cart.service");
+
 
 const getCart = asyncHandler(async (req, res) => {
     const { userId } = req.params;
