@@ -1,5 +1,5 @@
 const asyncHandler = require("../../utils/asyncHandler.utils");
-const { getAllCourier, blockCourierByTgId } = require("./courier.service");
+const { getAllCourier, blockCourierByTgId, unblockCourierByTgId } = require("./courier.service");
 
 const addCrourier = asyncHandler(async (req, res) => {
 
@@ -44,7 +44,21 @@ const blockCrourier = asyncHandler(async (req, res) => {
 });
 
 const unblockCrourier = asyncHandler(async (req, res) => {
+    const { telegramId } = req.params;
+    const courier = await unblockCourierByTgId(telegramId, req.courier);
 
+    res.status(200).json({
+        success: true,
+        message: "Courier bloklandi",
+        data: {
+            _id: courier._id,
+            firstname: courier.firstname,
+            lastname: courier.lastname,
+            phoneNumber: courier.phoneNumber,
+            telegramId: courier.telegramId,
+            isBlocked: courier.isBlocked,
+        },
+    });
 })
 
 const getOneCrourier = asyncHandler(async (req, res) => {
@@ -54,4 +68,5 @@ const getOneCrourier = asyncHandler(async (req, res) => {
 module.exports = {
     getAllCrourier,
     blockCrourier,
+    unblockCrourier,
 }

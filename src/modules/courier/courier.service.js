@@ -1,4 +1,5 @@
-const { getCoureir } = require("./courier.repo");
+const ApiError = require("../../utils/ApiError.utils");
+const { getCoureir, findCourierById } = require("./courier.repo");
 
 
 const getAllCourier = async (query) => {
@@ -59,11 +60,9 @@ const blockCourierByTgId = async (telegramId, Admin) => {
     return await updateBlockStatus(telegramId, true);
 };
 
-
-
 const unblockCourierByTgId = async (telegramId) => {
     const courier = await findByTgId(telegramId);
-    if(!courier){
+    if (!courier) {
         throw new ApiError(404, "Courier topilmadi");
     }
     if (!courier.isBlocked) {
@@ -72,8 +71,76 @@ const unblockCourierByTgId = async (telegramId) => {
     return await updateBlockStatus(telegramId, false);
 }
 
+
+
+const addCourierService = async (data) => {
+    const { firstname, lastname, phoneNumber, personalId } = data;
+
+    const existingCourier = await findCourierByPhoneOrPersonalId(phoneNumber, personalId);
+    if (existingCourier) {
+        if (existingCourier.phoneNumber === phoneNumber) {
+            throw new ApiError(400, "Bu telefon no'mer bilan courier allaqachon ro'yhatdan o'tgan");
+        }
+        if (existingCourier.personalId === personalId) {
+            throw new ApiError(400, "Bu telefon no'mer bilan courier allaqachon ro'yhatdan o'tgan");
+        }
+    }
+
+    return await createCourier({
+        firstname,
+        lastname,
+        phoneNumber,
+        personalId,
+    });
+};
+
+
+const getOneCourierService = async (id) => {
+    const courier = await findCourierById(id);
+    if (!courier) {
+        throw new ApiError(404, "Courier topilmadi");
+    }
+    return courier;
+};
+
+
+const editCourierService = async (id, data) => {
+    const courier = await findCourierById(id);
+    if (!courier) {
+        throw new ApiError(404, "Courier topilmadi");
+    }
+
+    const { phoneNumber, personalId } = data;
+    if (phoneNumber || personalId) {
+        const duplicate = await findCourierByPhoneOrPersonalId(phoneNumber, personalId, id);
+        if (duplicate) {
+            if (phoneNumber && duplicate.phoneNumber === phoneNumber) {
+                throw new ApiError(400, "Bu telefon raqamidan boshqa courier ro'yhatdan o'tgan");
+            }
+            if (personalId && duplicate.personalId === personalId) {
+                throw new ApiError(400, "Bu personalId boshqa courier tamonidan ro'yhatdan o'tgan");
+            }
+        }
+    }
+
+    return await updateCourierById(id, data);
+};
+
+const deleteCourierService = async (id) => {
+    const courier = await deleteCourierById(id);
+    if (!courier) {
+        throw new ApiError(404, "Courier topilmadi");
+    }
+    return courier;
+};
+
+
 module.exports = {
     getAllCourier,
     blockCourierByTgId,
-    unblockCourierByTgId
+    unblockCourierByTgId,
+    addCourierService,
+    getOneCourierService,
+    editCourierService,
+    deleteCourierService,
 }
