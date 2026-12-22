@@ -107,16 +107,24 @@ const handleContact = async (bot, msg) => {
         return bot.sendMessage(chatId, "Siz botdan foydalana olmaysiz");
     }
 
+    const firstName = (contact.first_name || msg.from.first_name || "Mijoz").trim();
+    const rawLastName = (contact.last_name || msg.from.last_name || "").trim();
+
     if (!user) {
         user = await userModel.create({
-            firstname: contact.first_name || msg.from.first_name || "Mijoz",
-            lastname: contact.last_name || msg.from.last_name || "",
+            firstname: firstName,
+            ...(rawLastName ? { lastname: rawLastName } : {}),
             phoneNumber,
             telegramId,
             isBlocked: false,
+            isRegister: true,
         });
     } else {
         user.phoneNumber = phoneNumber;
+        user.isRegister = true;
+        if (rawLastName && !user.lastname) {
+            user.lastname = rawLastName;
+        }
         await user.save();
     }
 

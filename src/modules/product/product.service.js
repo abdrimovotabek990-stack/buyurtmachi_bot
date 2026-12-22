@@ -74,10 +74,10 @@ const createProductService = async ({ title, description, price, categoryId, qua
             title: trimmedTitle,
             slug,
             description: description?.trim(),
-            price,
+            price: Number(price),
             category: categoryId,
-            quantity,
-            isActive,
+            quantity: Number(quantity) || 0,
+            isActive: isActive === true || isActive === "true",
             images,
         });
     } catch (error) {
@@ -113,19 +113,28 @@ const updateProductService = async (id, data, files = []) => {
         }
 
         if (data.description !== undefined) updateData.description = data.description.trim();
-        if (data.price !== undefined) updateData.price = data.price;
-        if (data.quantity !== undefined) updateData.quantity = data.quantity;
-        if (data.isActive !== undefined) updateData.isActive = data.isActive;
+        if (data.price !== undefined) updateData.price = Number(data.price);
+        if (data.quantity !== undefined) updateData.quantity = Number(data.quantity);
+        if (data.isActive !== undefined) updateData.isActive = data.isActive === true || data.isActive === "true";
 
-        const oldImages = product.images || [];
         if (files.length > 0) {
-            updateData.images = formatUploadedFiles(files);
+            const currentImages = Array.isArray(product.images) ? product.images : [];
+            const newImages = formatUploadedFiles(files);
+            if (data.replaceImages === "true" || data.replaceImages === true) {
+                updateData.images = newImages;
+            } else {
+                const combined = [...currentImages, ...newImages];
+                if (combined.length > 5) {
+                    throw new ApiError(400, "Mahsulotda ko'pi bilan 5 ta rasm bo'lishi mumkin");
+                }
+                updateData.images = combined;
+            }
         }
 
         const updatedProduct = await productRepo.updateById(id, updateData);
 
-        if (files.length > 0 && oldImages.length > 0) {
-            await deleteFiles(oldImages);
+        if (files.length > 0 && (data.replaceImages === "true" || data.replaceImages === true) && product.images?.length > 0) {
+            await deleteFiles(product.images);
         }
 
         return updatedProduct;

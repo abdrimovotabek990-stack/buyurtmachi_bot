@@ -59,7 +59,7 @@ const refreshAdminToken = async (refreshToken) => {
 
   const user = await findById(decoded.userId);
 
-  if (!user || user.tokenVersion !== decoded.tokenVersion) {
+  if (!user || (user.tokenVersion ?? 0) !== (decoded.tokenVersion ?? 0)) {
     throw new ApiError(401, "Token yaroqsizligi uchun bekor qilingan, qaytadan kiring");
   }
 

@@ -17,7 +17,7 @@ const authenticate = async (req, res, next) => {
       return next(new ApiError(401, 'Foydalanuvchi tizimda topilmadi'));
     }
 
-    if (decoded.tokenVersion !== admin.tokenVersion) {
+    if ((decoded.tokenVersion ?? 0) !== (admin.tokenVersion ?? 0)) {
       return next(new ApiError(401, 'Sessiya bekor qilingan, qayta tizimga kiring'));
     }
 

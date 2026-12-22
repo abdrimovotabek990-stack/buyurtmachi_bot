@@ -29,7 +29,7 @@ const deleteById = (id) => {
 };
 
 const findAll = () => {
-  return Category.find().sort({ created: -1 });
+  return Category.find().sort({ createdAt: -1 });
 };
 
 const countProductsByCategory = (categoryId) => {

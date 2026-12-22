@@ -1,5 +1,5 @@
 const ApiError = require("../../utils/ApiError.utils");
-const { getCoureir, findCourierById, findCourierByPhoneOrPersonalId, createCourier, updateCourierById, deleteCourierById } = require("./courier.repo");
+const { getCoureir, findCourierById, findCourierByTgId, updateCourierBlockStatus, findCourierByPhoneOrPersonalId, createCourier, updateCourierById, deleteCourierById } = require("./courier.repo");
 
 
 const getAllCourier = async (query) => {
@@ -48,7 +48,7 @@ const blockCourierByTgId = async (telegramId, Admin) => {
         throw new ApiError(400, "Admin o'zini o'zi bloklay olmaydi");
     }
 
-    const courier = await findByTgId(telegramId);
+    const courier = await findCourierByTgId(telegramId);
     if (!courier) {
         throw new ApiError(404, "Courier topilmadi");
     }
@@ -57,18 +57,18 @@ const blockCourierByTgId = async (telegramId, Admin) => {
         throw new ApiError(400, "Courier allaqachon bloklangan");
     }
 
-    return await updateBlockStatus(telegramId, true);
+    return await updateCourierBlockStatus(telegramId, true);
 };
 
 const unblockCourierByTgId = async (telegramId) => {
-    const courier = await findByTgId(telegramId);
+    const courier = await findCourierByTgId(telegramId);
     if (!courier) {
         throw new ApiError(404, "Courier topilmadi");
     }
     if (!courier.isBlocked) {
         throw new ApiError(400, "Courier bloklanmagan");
     }
-    return await updateBlockStatus(telegramId, false);
+    return await updateCourierBlockStatus(telegramId, false);
 }
 
 

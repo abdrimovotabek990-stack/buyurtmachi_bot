@@ -1,5 +1,5 @@
 const { loginSchema } = require("./auth.validate.js");
-const { cookieOptions } = require("../../config/cookieOptions");
+const cookieOptions = require("../../config/cookieOptions");
 const dotenv = require('dotenv')
 dotenv.config()
 
@@ -92,8 +92,23 @@ const refreshToken = async (req, res) => {
   }
 };
 
+const getMe = async (req, res) => {
+  const admin = req.user;
+  return res.status(200).json({
+    success: true,
+    user: {
+      id: admin._id,
+      name: admin.name || admin.username || admin.email,
+      username: admin.username,
+      email: admin.email,
+      role: admin.role || "ADMIN",
+    },
+  });
+};
+
 module.exports = {
   login,
   logout,
   refreshToken,
+  getMe,
 };

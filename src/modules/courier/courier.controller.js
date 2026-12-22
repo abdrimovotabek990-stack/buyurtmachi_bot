@@ -69,7 +69,7 @@ const unblockCrourier = asyncHandler(async (req, res) => {
 
     res.status(200).json({
         success: true,
-        message: "Courier bloklandi",
+        message: "Courier blokdan chiqarildi",
         data: {
             _id: courier._id,
             firstname: courier.firstname,

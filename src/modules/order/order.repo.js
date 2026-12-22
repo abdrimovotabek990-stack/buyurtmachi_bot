@@ -10,7 +10,7 @@ const getOrders = async (filter, skip, limit) => {
             .find(filter)
             .populate("user", "firstname lastname phoneNumber telegramId")
             .populate("courier", "firstname lastname phoneNumber telegramId")
-            .populate("items.product", "name price image")
+            .populate("items.product", "title price images")
             .sort({ createdAt: -1 })
             .skip(skip)
             .limit(limit)
@@ -26,7 +26,7 @@ const findOrderById = async (id) => {
         .findById(id)
         .populate("user", "firstname lastname phoneNumber telegramId location")
         .populate("courier", "firstname lastname phoneNumber telegramId")
-        .populate("items.product", "name price image");
+        .populate("items.product", "title price images");
 };
 
 const findOrderByIdLean = async (id) => {
@@ -34,7 +34,7 @@ const findOrderByIdLean = async (id) => {
         .findById(id)
         .populate("user", "firstname lastname phoneNumber telegramId location")
         .populate("courier", "firstname lastname phoneNumber telegramId")
-        .populate("items.product", "name price image")
+        .populate("items.product", "title price images")
         .lean();
 };
 

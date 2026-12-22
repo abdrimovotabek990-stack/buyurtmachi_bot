@@ -6,7 +6,8 @@ const generateToken = async (user) => {
   try {
     const payload = {
       userId: user._id,
-      role: user.role,
+      role: user.role || "ADMIN",
+      tokenVersion: user.tokenVersion ?? 0,
     };
     
     const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_SECRET, {

@@ -114,8 +114,7 @@ const courierOrderInlineKeyboard = (orderId, status) => {
 
     if (status === "Dastavkachiga biriktirildi") {
         buttons.push([{ text: "🛵 Yo'lda", callback_data: `courier_status:${orderId}:Yo'lda` }]);
-    }
-    if (status === "Yo'lda" || status === "Dastavkachiga biriktirildi") {
+    } else if (status === "Yo'lda") {
         buttons.push([{ text: "✔️ Yetkazildi", callback_data: `courier_status:${orderId}:Yetkazildi` }]);
     }
 
@@ -131,6 +130,51 @@ const adminPanelKeyboard = () => ({
     },
 });
 
+const productCarouselKeyboard = (
+    productId,
+    categoryId,
+    index,
+    total,
+    imageIndex = 0,
+    imageTotal = 1
+) => {
+    const prevIdx = index > 0 ? index - 1 : total - 1;
+    const nextIdx = index < total - 1 ? index + 1 : 0;
+
+    const inline_keyboard = [];
+
+    // Agar mahsulotda 2–5 ta rasm bo'lsa: raqamli rasm tugmalari (mahsulot tugmalari bilan adashmasligi uchun)
+    if (imageTotal > 1) {
+        const photoButtons = Array.from({ length: imageTotal }, (_, imgIdx) => {
+            const isActive = imgIdx === imageIndex;
+            return {
+                text: isActive ? `• ${imgIdx + 1} •` : `${imgIdx + 1}`,
+                callback_data: isActive ? "noop" : `prod_img:${categoryId}:${index}:${imgIdx}`,
+            };
+        });
+        inline_keyboard.push(photoButtons);
+    }
+
+    // Asosiy tugma — to'liq kenglikda (matn kesilmaydi)
+    inline_keyboard.push([
+        { text: "🛒 Savatga qo'shish", callback_data: `cart_add:${productId}` },
+    ]);
+
+    // Mahsulotlarni almashtirish tugmalari — aniq yozuv bilan
+    if (total > 1) {
+        inline_keyboard.push([
+            { text: "⬅️ Oldingi", callback_data: `cat_page:${categoryId}:${prevIdx}` },
+            { text: "Keyingi ➡️", callback_data: `cat_page:${categoryId}:${nextIdx}` },
+        ]);
+    }
+
+    return {
+        reply_markup: {
+            inline_keyboard,
+        },
+    };
+};
+
 module.exports = {
     phoneKeyboard,
     userMainKeyboard,
@@ -143,4 +187,5 @@ module.exports = {
     courierMainKeyboard,
     courierOrderInlineKeyboard,
     adminPanelKeyboard,
+    productCarouselKeyboard,
 };

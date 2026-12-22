@@ -22,7 +22,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.1",
     "multer": "^2.5.0",
-    "node-telegram-bot-api": "^2.5.0",
+    "node-telegram-bot-api": "^0.67.0",
     "rate-limiter-flexible": "^11.6.2",
     "sanitize-html": "^2.18.2",
     "slugify": "^1.6.9",

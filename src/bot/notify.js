@@ -94,6 +94,7 @@ const sendUserOrderStatusNotification = async (bot, order, customText = null) =>
 };
 
 module.exports = {
+    buildOrderSummaryText,
     sendAdminChannelOrderLog,
     sendCourierOrderNotification,
     sendUserOrderStatusNotification,
